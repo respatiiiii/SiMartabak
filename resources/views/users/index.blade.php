@@ -121,7 +121,7 @@
             <ul class="menu-list">
                 <li class="menu-item"><a href="{{ route('dashboard') }}">• Dashboard</a></li>
                 <li class="menu-item soon"><span>• Menu Martabak <small class="tag-soon">Tim</small></span></li>
-                <li class="menu-item soon"><span>• Bahan Baku <small class="tag-soon">Tim</small></span></li>
+                <li class="menu-item"><a href="{{ route('bahan-baku.index') }}">• Bahan Baku</a></li>
                 <li class="menu-item soon"><span>• Transaksi <small class="tag-soon">Tim</small></span></li>
                 <li class="menu-item soon"><span>• Catatan Stok <small class="tag-soon">Tim</small></span></li>
                 <li class="menu-item soon"><span>• Laporan <small class="tag-soon">Tim</small></span></li>
