@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\BahanBakuController;
+use App\Http\Controllers\MenuController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -18,12 +19,17 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:pemilik,staf')->group(function () {
         Route::get('bahan-baku', [BahanBakuController::class, 'index'])->name('bahan-baku.index');
+
+        Route::get('menus', [MenuController::class, 'index'])->name('menus.index');
+
     });
 
     Route::middleware('role:pemilik')->group(function () {
         Route::resource('users', UserController::class);
 
         Route::resource('bahan-baku', BahanBakuController::class)->except(['index', 'show']);
+
+        Route::resource('menus', MenuController::class)->except(['index', 'show']);
     });
 });
 
