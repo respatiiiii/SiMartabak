@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,35 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasColumn('users', 'role')) {
-            Schema::table('users', function (Blueprint $table) {
-                $table->string('role')->default('staf')->after('password');
-            });
-        }
-
-        if (!Schema::hasColumn('users', 'is_active')) {
-            Schema::table('users', function (Blueprint $table) {
-                $table->boolean('is_active')->default(true)->after('role');
-            });
-        }
+        Schema::table('users', function (Blueprint $table) {
+            // pemilik / staf
+            $table->string('role')->default('staf')->after('password');
+            $table->boolean('is_active')->default(true)->after('role');
+        });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $columns = [];
-
-            if (Schema::hasColumn('users', 'role')) {
-                $columns[] = 'role';
-            }
-
-            if (Schema::hasColumn('users', 'is_active')) {
-                $columns[] = 'is_active';
-            }
-
-            if (!empty($columns)) {
-                $table->dropColumn($columns);
-            }
+            $table->dropColumn(['role', 'is_active']);
         });
     }
 };

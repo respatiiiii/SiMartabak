@@ -10,10 +10,10 @@ return new class extends Migration
     {
         Schema::create('bahan_bakus', function (Blueprint $table) {
             $table->id();
-            $table->string('nama', 100)->unique();
+            $table->string('nama', 100);
             $table->string('satuan', 30);
-            $table->decimal('stok', 10, 2)->default(0);
-            $table->decimal('stok_minimum', 10, 2)->default(0);
+            $table->decimal('stok', 12, 2)->default(0);
+            $table->decimal('stok_minimum', 12, 2)->default(0);
             $table->timestamps();
         });
     }

@@ -1,150 +1,56 @@
-
-@extends('bahan-baku._layout')
-
+@extends('layouts.app')
 @section('title', 'Daftar Menu Martabak')
 
 @section('content')
+<h2>Daftar Menu Martabak</h2>
 
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Daftar Menu Martabak</h1>
-        <p class="page-subtitle">
-            Kelola daftar menu, harga, dan komposisi bahan baku martabak.
-        </p>
-    </div>
-
-    @if(auth()->user()->role === 'pemilik')
-        <a href="{{ route('menus.create') }}" class="btn btn-primary">
-            + Tambah Menu
-        </a>
-    @endif
-</div>
-
-@if(session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
+@if(auth()->user()->role === 'pemilik')
+    <p><a href="{{ route('menus.create') }}">+ Tambah Menu Martabak</a></p>
 @endif
 
-@if(session('error'))
-    <div class="alert alert-danger">
-        {{ session('error') }}
-    </div>
-@endif
+<form method="GET" action="{{ route('menus.index') }}">
+    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari menu...">
+    <button type="submit">Cari</button>
+</form>
 
-<div class="card">
-
-    <form method="GET" action="{{ route('menus.index') }}" class="filters">
-        <input
-            type="text"
-            name="search"
-            value="{{ request('search') }}"
-            placeholder="Cari nama menu martabak..."
-            class="input"
-        >
-
-        <button type="submit" class="btn btn-primary">
-            Cari
-        </button>
-
-        @if(request('search'))
-            <a href="{{ route('menus.index') }}" class="btn btn-outline">
-                Reset
-            </a>
-        @endif
-    </form>
-
-    <div class="card table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Nama Menu</th>
-                    <th>Harga</th>
-                    <th>Komposisi Bahan Baku</th>
-                    <th>Ketersediaan</th>
-                    @if(auth()->user()->role === 'pemilik')
-                        <th>Aksi</th>
-                    @endif
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse($menus as $menu)
-                    <tr>
-                        <td>{{ $loop->iteration }}</td>
-
-                        <td>
-                            <strong>{{ $menu->nama }}</strong>
-                        </td>
-
-                        <td>
-                            Rp {{ number_format($menu->harga, 0, ',', '.') }}
-                        </td>
-
-                        <td>
-                            @forelse($menu->bahanBakus as $b)
-                                <div>
-                                    {{ $b->nama }}
-                                    ({{ $b->pivot->jumlah_pakai }} {{ $b->satuan }})
-                                </div>
-                            @empty
-                                <span class="empty">Belum ada komposisi</span>
-                            @endforelse
-                        </td>
-
-                        <td>
-                            @if($menu->is_available)
-                                <span class="pill pill-ok">Tersedia</span>
-                            @else
-                                <span class="pill pill-danger">Habis</span>
-                            @endif
-                        </td>
-
-                        @if(auth()->user()->role === 'pemilik')
-                            <td>
-                                <div class="actions">
-                                    <a
-                                        href="{{ route('menus.edit', $menu) }}"
-                                        class="link-action"
-                                    >
-                                        Edit
-                                    </a>
-
-                                    <form
-                                        action="{{ route('menus.destroy', $menu) }}"
-                                        method="POST"
-                                        onsubmit="return confirm('Yakin ingin menghapus menu ini?')"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
-
-                                        <button
-                                            type="submit"
-                                            class="link-action danger"
-                                        >
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        @endif
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="{{ auth()->user()->role === 'pemilik' ? 6 : 5 }}" class="empty">
-                            Belum ada data menu martabak.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    <div class="pager">
-        {{ $menus->links() }}
-    </div>
-
-</div>
-
+<table>
+    <thead>
+        <tr>
+            <th>Nama Menu</th>
+            <th>Harga</th>
+            <th>Komposisi Bahan Baku</th>
+            <th>Ketersediaan</th>
+            @if(auth()->user()->role === 'pemilik')
+                <th>Aksi</th>
+            @endif
+        </tr>
+    </thead>
+    <tbody>
+        @foreach($menus as $menu)
+            <tr>
+                <td>{{ $menu->nama }}</td>
+                <td>Rp {{ number_format($menu->harga, 0, ',', '.') }}</td>
+                <td>
+                    @forelse($menu->bahanBakus as $b)
+                        <div>{{ $b->nama }} ({{ $b->pivot->jumlah_pakai }} {{ $b->satuan }})</div>
+                    @empty
+                        -
+                    @endforelse
+                </td>
+                <td>{{ $menu->is_available ? 'Tersedia' : 'Habis' }}</td>
+                @if(auth()->user()->role === 'pemilik')
+                    <td>
+                        <a href="{{ route('menus.edit', $menu) }}">Edit</a>
+                        <form action="{{ route('menus.destroy', $menu) }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" onclick="return confirm('Hapus menu ini?')">Hapus</button>
+                        </form>
+                    </td>
+                @endif
+            </tr>
+        @endforeach
+    </tbody>
+</table>
+{{ $menus->links() }}
 @endsection

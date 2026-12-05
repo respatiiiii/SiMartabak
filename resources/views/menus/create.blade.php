@@ -1,130 +1,27 @@
-
-@extends('bahan-baku._layout')
-
+{{-- resources/views/menus/create.blade.php --}}
+@extends('layouts.app')
 @section('title', 'Tambah Menu Martabak')
 
 @section('content')
+<h2>Tambah Menu Martabak & Komposisi</h2>
+<form method="POST" action="{{ route('menus.store') }}">
+    @csrf
+    <p><label>Nama Menu</label><br><input type="text" name="nama" value="{{ old('nama') }}" required></p>
+    <p><label>Harga (Rp)</label><br><input type="number" step="100" name="harga" value="{{ old('harga') }}" required></p>
 
-<div class="page-header">
-    <div>
-        <h1 class="page-title">Tambah Menu Martabak</h1>
-        <p class="page-subtitle">
-            Tambahkan menu baru beserta harga dan komposisi bahan bakunya.
-        </p>
-    </div>
-</div>
-
-@if($errors->any())
-    <div class="alert alert-danger">
-        <strong>Periksa kembali data yang kamu masukkan:</strong>
-        <ul style="margin: 8px 0 0 20px;">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
-<div class="card">
-    <form method="POST" action="{{ route('menus.store') }}">
-        @csrf
-
-        <div class="field">
-            <label for="nama">Nama Menu</label>
-            <input
-                type="text"
-                id="nama"
-                name="nama"
-                class="input"
-                value="{{ old('nama') }}"
-                placeholder="Contoh: Martabak Cokelat Keju"
-                required
-            >
-            @error('nama')
-                <div class="error-text">{{ $message }}</div>
-            @enderror
+    <h4>Komposisi Bahan Baku (isi baris yang dipakai)</h4>
+    @for($i = 0; $i < 4; $i++)
+        <div style="margin-bottom: 8px;">
+            <select name="komposisi[{{ $i }}][bahan_baku_id]">
+                <option value="">-- Pilih Bahan Baku --</option>
+                @foreach($bahanBakus as $b)
+                    <option value="{{ $b->id }}">{{ $b->nama }} ({{ $b->satuan }})</option>
+                @endforeach
+            </select>
+            <input type="number" step="0.01" name="komposisi[{{ $i }}][jumlah_pakai]" placeholder="Jumlah pakai">
         </div>
+    @endfor
 
-        <div class="field">
-            <label for="harga">Harga (Rp)</label>
-            <input
-                type="number"
-                id="harga"
-                name="harga"
-                class="input"
-                value="{{ old('harga') }}"
-                placeholder="Contoh: 25000"
-                min="1"
-                required
-            >
-            @error('harga')
-                <div class="error-text">{{ $message }}</div>
-            @enderror
-        </div>
-
-        <div style="margin-top: 24px; margin-bottom: 14px;">
-            <h3 style="font-size: 16px; color: #24160d;">
-                Komposisi Bahan Baku
-            </h3>
-            <p class="page-subtitle">
-                Pilih bahan baku dan masukkan jumlah pemakaian.
-                Baris yang tidak digunakan boleh dikosongkan.
-            </p>
-        </div>
-
-        @for($i = 0; $i < 4; $i++)
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">
-                        Bahan Baku {{ $i + 1 }}
-                    </label>
-
-                    <select
-                        name="komposisi[{{ $i }}][bahan_baku_id]"
-                        class="select"
-                    >
-                        <option value="">-- Pilih Bahan Baku --</option>
-
-                        @foreach($bahanBakus as $b)
-                            <option
-                                value="{{ $b->id }}"
-                                {{ old("komposisi.$i.bahan_baku_id") == $b->id ? 'selected' : '' }}
-                            >
-                                {{ $b->nama }} ({{ $b->satuan }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">
-                        Jumlah Pemakaian
-                    </label>
-
-                    <input
-                        type="number"
-                        step="0.01"
-                        min="0.01"
-                        name="komposisi[{{ $i }}][jumlah_pakai]"
-                        class="input"
-                        value="{{ old("komposisi.$i.jumlah_pakai") }}"
-                        placeholder="Masukkan jumlah"
-                    >
-                </div>
-            </div>
-        @endfor
-
-        <div style="display:flex; gap:10px; margin-top:24px; flex-wrap:wrap;">
-            <button type="submit" class="btn btn-primary">
-                Simpan Menu
-            </button>
-
-            <a href="{{ route('menus.index') }}" class="btn btn-outline">
-                Batal
-            </a>
-        </div>
-
-    </form>
-</div>
-
+    <button type="submit">Simpan Menu</button>
+</form>
 @endsection
