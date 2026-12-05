@@ -150,7 +150,7 @@
     // Menu yang route-nya belum ada tampil redup ("Tim"), otomatis jadi link kalau route-nya sudah dibuat
     $nav = $isOwner
         ? [['Dashboard','dashboard'],['Menu Martabak','menus.index'],['Bahan Baku','bahan-baku.index'],['Transaksi','transaksi.index'],['Catatan Stok','catatan-stok.index'],['Laporan','laporan.index'],['Pengguna','users.index']]
-        : [['Dashboard','dashboard'],['Kasir','kasir.index'],['Riwayat Transaksi','transaksi.index'],['Bahan Baku','bahan-baku.index'],['Catatan Stok','catatan-stok.index']];
+        : [['Dashboard','dashboard'],['Kasir','kasir.index'],['Riwayat Transaksi','transaksi.index'],['Menu Martabak','menus.index'],['Bahan Baku','bahan-baku.index'],['Catatan Stok','catatan-stok.index']];
 @endphp
 
 <aside class="sidebar">
@@ -163,7 +163,13 @@
         <ul class="menu-list">
             @foreach ($nav as [$label, $routeName])
                 @if (Route::has($routeName))
-                    <li class="menu-item {{ $routeName === 'bahan-baku.index' ? 'active' : '' }}">
+                    
+                    <li class="menu-item {{ (
+                        ($routeName === 'menus.index' && request()->routeIs('menus.*')) ||
+                        ($routeName === 'bahan-baku.index' && request()->routeIs('bahan-baku.*')) ||
+                        request()->routeIs($routeName)
+                    ) ? 'active' : '' }}">
+
                         <a href="{{ route($routeName) }}">• {{ $label }}</a>
                     </li>
                 @else
