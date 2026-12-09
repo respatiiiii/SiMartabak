@@ -378,7 +378,7 @@
         <div class="page-header">
             <div>
                 <h1 class="page-title">Dashboard</h1>
-                <p class="page-subtitle">Ringkasan operasional hari ini (data contoh) — Halo, {{ auth()->user()->name }}</p>
+                <p class="page-subtitle">Ringkasan operasional hari ini — Halo, {{ auth()->user()->name }}</p>
             </div>
 
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -390,56 +390,70 @@
         </div>
 
         <section class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-label">Penjualan hari ini</div>
-                <div class="stat-value">Rp 0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Jumlah transaksi</div>
-                <div class="stat-value">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Menu terlaris</div>
-                <div class="stat-value" style="font-size:18px;">-</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-label">Bahan hampir habis</div>
-                <div class="stat-value warn">? bahan</div>
-            </div>
+    <div class="stat-card">
+        <div class="stat-label">Penjualan hari ini</div>
+        <div class="stat-value">
+            Rp {{ number_format($penjualanHariIni, 0, ',', '.') }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Jumlah transaksi</div>
+        <div class="stat-value">{{ $jumlahTransaksi }}</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Menu terlaris</div>
+        <div class="stat-value" style="font-size:18px;">
+            {{ $menuTerlaris->nama ?? '-' }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Bahan hampir habis</div>
+        <div class="stat-value warn">{{ $bahanHampirHabis->count() }} bahan</div>
+    </div>
         </section>
 
-        <section class="bottom-grid">
-            <div class="panel">
-                <div class="panel-title">contoh grafik Penjualan 7 hari terakhir</div>
-                <div class="bar-chart">
-                    <div class="bar-col"><div class="bar-fill" style="height: 58%;"></div><span class="bar-day">Sen</span></div>
-                    <div class="bar-col"><div class="bar-fill" style="height: 72%;"></div><span class="bar-day">Sel</span></div>
-                    <div class="bar-col"><div class="bar-fill" style="height: 64%;"></div><span class="bar-day">Rab</span></div>
-                    <div class="bar-col"><div class="bar-fill" style="height: 82%;"></div><span class="bar-day">Kam</span></div>
-                    <div class="bar-col"><div class="bar-fill" style="height: 90%;"></div><span class="bar-day">Jum</span></div>
-                    <div class="bar-col"><div class="bar-fill" style="height: 100%;"></div><span class="bar-day">Sab</span></div>
-                    <div class="bar-col"><div class="bar-fill" style="height: 86%;"></div><span class="bar-day">Min</span></div>
+<section class="bottom-grid">
+    <div class="panel">
+        <div class="panel-title">Grafik Penjualan 7 Hari Terakhir</div>
+
+        <div class="bar-chart">
+            @foreach ($grafikPenjualan as $data)
+                <div class="bar-col">
+                    <div
+                        class="bar-fill"
+                        style="height: {{ $data['tinggi'] }}%;"
+                        title="Rp {{ number_format($data['total'], 0, ',', '.') }}"
+                    ></div>
+                    <span class="bar-day">{{ $data['hari'] }}</span>
                 </div>
-            </div>
+            @endforeach
+        </div>
+    </div>
 
-            <div class="panel">
-                <div class="panel-title">Peringatan stok minimum</div>
-                <ul class="stock-list">
-                    <li class="stock-item">
-                        <span>Tepung terigu</span>
-                        <span class="stock-badge">4 kg</span>
-                    </li>
-                    <li class="stock-item">
-                        <span>Telur</span>
-                        <span class="stock-badge">2 tray</span>
-                    </li>
-                    <li class="stock-item">
-                        <span>Coklat meses</span>
-                        <span class="stock-badge">1 kg</span>
-                    </li>
-                </ul>
-            </div>
-        </section>
+    <div class="panel">
+        <div class="panel-title">Peringatan Stok Minimum</div>
+
+        <ul class="stock-list">
+            @forelse ($bahanHampirHabis as $bahan)
+                <li class="stock-item">
+                    <span>{{ $bahan->nama }}</span>
+                    <span class="stock-badge">
+                        {{ number_format($bahan->stok, 2, ',', '.') }}
+                        {{ $bahan->satuan }}
+                    </span>
+                </li>
+            @empty
+                <li class="stock-item">
+                    <span>Semua stok dalam kondisi aman</span>
+                </li>
+            @endforelse
+        </ul>
+    </div>
+</section>
+
     </main>
 </body>
 </html>
