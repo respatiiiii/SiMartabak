@@ -346,18 +346,17 @@
                 @if (auth()->user()->role === 'pemilik')
                     <li class="menu-item"><a href="{{ route('menus.index') }}">• Menu Martabak</a></li>
                     <li class="menu-item"><a href="{{ route('bahan-baku.index') }}">• Bahan Baku</a></li>
-                    <li class="menu-item soon"><span>• Transaksi <small class="tag-soon">Tim</small></span></li>
-                    <li class="menu-item soon"><span>• Catatan Stok <small class="tag-soon">Tim</small></span></li>
-                    <li class="menu-item soon"><span>• Laporan <small class="tag-soon">Tim</small></span></li>
+                    <li class="menu-item"><a href="{{ route('transaksi.index') }}">• Transaksi</a></li>
+                    <li class="menu-item"><a href="{{ route('catatan-stok.index') }}">• Catatan Stok</a></li>
                     <li class="menu-item">
                         <a href="{{ route('users.index') }}">• Pengguna</a>
                     </li>
                 @else
-                    <li class="menu-item soon"><span>• Kasir <small class="tag-soon">Tim</small></span></li>
-                    <li class="menu-item soon"><span>• Riwayat Transaksi <small class="tag-soon">Tim</small></span></li>
+                    <li class="menu-item"><a href="{{ route('transaksi.create') }}">• Kasir</a></li>
+                    <!-- <li class="menu-item"><a href="{{ route('transaksi.riwayat') }}">• Riwayat Transaksi</a></li> -->
                     <li class="menu-item"><a href="{{ route('menus.index') }}">• Menu Martabak</a></li>
                     <li class="menu-item"><a href="{{ route('bahan-baku.index') }}">• Bahan Baku</a></li>
-                    <li class="menu-item soon"><span>• Catatan Stok <small class="tag-soon">Tim</small></span></li>
+                    <li class="menu-item"><a href="{{ route('catatan-stok.index') }}">• Catatan Stok</a></li>
                 @endif
             </ul>
         </div>
