@@ -1,459 +1,424 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - SiMartabak</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f6f1ea;
-            color: #24160d;
-            min-height: 100vh;
-            display: flex;
-        }
+@extends('layouts.app')
 
-        /* Sidebar Kiri */
-        .sidebar {
-            width: 245px;
-            background: #24150c;
-            color: #f5ece2;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 24px 16px;
-            flex-shrink: 0;
-        }
+@section('title', 'Dashboard')
+@section('page-heading', 'Dashboard')
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 0 8px 22px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            margin-bottom: 18px;
-        }
+@section('content')
 
-        .brand-logo {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: #e3a038;
-            color: #24150c;
-            font-weight: 800;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+<style>
+    .welcome-section {
+        margin-bottom: 25px;
+    }
 
-        .brand-name {
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            color: #ffffff;
-        }
+    .welcome-section h2 {
+        font-size: 24px;
+        color: #28170d;
+        margin-bottom: 8px;
+    }
 
-        .menu-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
+    .welcome-section p {
+        color: #88786b;
+        font-size: 14px;
+    }
 
-        .menu-item a,
-        .menu-item span {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 12px;
-            border-radius: 10px;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            color: #cbbba9;
-            transition: background 0.18s, color 0.18s;
-        }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 25px;
+    }
 
-        .menu-item a:hover {
-            background: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
-        }
+    .stat-card, .dashboard-section {
+        background: #fffaf2;
+        border: 1px solid #eee5dc;
+        border-radius: 16px;
+        padding: 23px;
+        box-shadow: 0 3px 12px rgba(40,23,13,.04);
+    }
 
-        .menu-item.active a {
-            background: #e3a038;
-            color: #24150c;
-            font-weight: 700;
-        }
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
 
-        .menu-item.soon span {
-            opacity: 0.58;
-            cursor: default;
-        }
+    .stat-label {
+        font-size: 13px;
+        color: #88786b;
+        font-weight: bold;
+    }
 
-        .tag-soon {
-            font-size: 10px;
-            background: rgba(255, 255, 255, 0.1);
-            padding: 2px 6px;
-            border-radius: 6px;
-            color: #e6d5c3;
-        }
+    .stat-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #fff1d8;
+        color: #a86b12;
+        font-size: 19px;
+        font-weight: bold;
+    }
 
-        .sidebar-footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding-top: 16px;
-        }
+    .stat-value {
+        font-size: 25px;
+        font-weight: bold;
+        color: #28170d;
+        margin-bottom: 7px;
+    }
 
-        .user-box {
-            padding: 0 8px 12px;
-        }
+    .stat-description {
+        font-size: 12px;
+        color: #a08f81;
+    }
 
-        .user-name {
-            font-size: 14px;
-            font-weight: 700;
-            color: #ffffff;
-        }
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
 
-        .user-role {
-            display: inline-block;
-            margin-top: 4px;
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 3px 9px;
-            border-radius: 999px;
-            background: rgba(227, 160, 56, 0.2);
-            color: #f3bd63;
-        }
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        gap: 10px;
+    }
 
-        .btn-logout {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.06);
-            color: #f8ece0;
-            font-size: 13.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
+    .section-heading h3 {
+        font-size: 17px;
+        color: #28170d;
+    }
 
-        .btn-logout:hover {
-            background: #b91c1c;
-            border-color: #b91c1c;
-            color: #ffffff;
-        }
+    .section-heading span {
+        font-size: 12px;
+        color: #88786b;
+    }
 
-        /* Konten Utama */
-        .main {
-            flex: 1;
-            padding: 28px 32px;
-            overflow-y: auto;
-        }
+    .dashboard-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
 
-        .page-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 24px;
-        }
+    .dashboard-table th {
+        text-align: left;
+        padding: 13px;
+        background: #f3eadc;
+        color: #88786b;
+        font-size: 12px;
+    }
 
-        .page-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: #24160d;
-        }
+    .dashboard-table td {
+        padding: 15px 13px;
+        border-bottom: 1px solid #eee5dc;
+        font-size: 13px;
+        color: #49382c;
+    }
 
-        .page-subtitle {
-            font-size: 13.5px;
-            color: #776457;
-            margin-top: 3px;
-        }
+    .stock-badge {
+        display: inline-block;
+        background: #fbe8e5;
+        color: #a94335;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+    }
 
-        .btn-outline {
-            padding: 9px 15px;
-            border-radius: 10px;
-            border: 1px solid #d5c7b8;
-            background: #ffffff;
-            color: #2c1c12;
-            font-size: 13.5px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-        }
+    .empty-stock {
+        padding: 25px;
+        text-align: center;
+        color: #88786b;
+        font-size: 13px;
+    }
 
-        .btn-primary {
-            padding: 9px 16px;
-            border-radius: 10px;
-            border: none;
-            background: #e3a038;
-            color: #24150c;
-            font-size: 13.5px;
-            font-weight: 700;
-            text-decoration: none;
-            cursor: pointer;
-        }
+    .chart-area {
+        height: 210px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-around;
+        gap: 12px;
+        padding: 15px 5px 0;
+        border-bottom: 1px solid #e5ddd1;
+    }
 
-        /* 4 Kartu Ringkasan */
+    .chart-column {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        height: 100%;
+        min-width: 0;
+    }
+
+    .chart-bar {
+        width: 65%;
+        max-width: 42px;
+        min-height: 4px;
+        background: #e8a334;
+        border-radius: 7px 7px 0 0;
+        transition: .2s;
+    }
+
+    .chart-bar:hover {
+        background: #c78320;
+    }
+
+    .chart-label {
+        font-size: 11px;
+        color: #88786b;
+        margin-top: 9px;
+        margin-bottom: 5px;
+    }
+
+    .chart-value {
+        font-size: 10px;
+        color: #88786b;
+        margin-bottom: 6px;
+        text-align: center;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    @media(max-width: 900px) {
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 22px;
+            grid-template-columns: repeat(2, 1fr);
         }
 
-        .stat-card {
-            background: #ffffff;
-            border: 1px solid #eadfd2;
-            border-radius: 16px;
-            padding: 18px 20px;
-            box-shadow: 0 4px 14px rgba(36, 22, 13, 0.04);
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 600px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
         }
 
-        .stat-label {
-            font-size: 13px;
-            color: #7a685b;
-            margin-bottom: 8px;
+        .dashboard-table {
+            min-width: 520px;
         }
+    }
+</style>
 
-        .stat-value {
-            font-size: 22px;
-            font-weight: 800;
-            color: #24160d;
-        }
+{{-- Sambutan --}}
+<div class="welcome-section">
+    <h2>Selamat Datang, {{ auth()->user()->name }}!</h2>
+    <p>Berikut adalah ringkasan aktivitas Martabak Pecenongan 78 hari ini.</p>
+</div>
 
-        .stat-value.warn {
-            color: #c2410c;
-        }
+{{-- Ringkasan --}}
+<div class="stats-grid">
 
-        /* Grid Bawah: Grafik & Peringatan Stok */
-        .bottom-grid {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 18px;
-        }
-
-        @media (max-width: 900px) {
-            body {
-                flex-direction: column;
-            }
-            .sidebar {
-                width: 100%;
-            }
-            .bottom-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .panel {
-            background: #ffffff;
-            border: 1px solid #eadfd2;
-            border-radius: 16px;
-            padding: 20px 22px;
-            box-shadow: 0 4px 14px rgba(36, 22, 13, 0.04);
-        }
-
-        .panel-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #24160d;
-            margin-bottom: 16px;
-        }
-
-        .bar-chart {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 10px;
-            height: 170px;
-            padding-top: 12px;
-            border-bottom: 1px solid #efe6db;
-        }
-
-        .bar-col {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            height: 100%;
-            justify-content: flex-end;
-        }
-
-        .bar-fill {
-            width: 100%;
-            max-width: 36px;
-            background: linear-gradient(180deg, #e3a038 0%, #c87b1a 100%);
-            border-radius: 8px 8px 0 0;
-        }
-
-        .bar-day {
-            font-size: 12px;
-            color: #776457;
-            font-weight: 600;
-        }
-
-        .stock-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .stock-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 11px 14px;
-            border-radius: 12px;
-            background: #fff9f2;
-            border: 1px solid #f2dec4;
-            font-size: 14px;
-        }
-
-        .stock-badge {
-            background: #ffedd5;
-            color: #9a3412;
-            font-weight: 700;
-            font-size: 12.5px;
-            padding: 4px 10px;
-            border-radius: 999px;
-        }
-    </style>
-</head>
-<body>
-    <aside class="sidebar">
-        <div>
-            <div class="brand">
-                 <img src="{{ asset('images/logo.png') }}" alt="Logo SiMartabak" style="height: 36px; width: auto; max-width: 140px; object-fit: contain; border-radius: 8px;">
-                 <div class="brand-name">SIMARTABAK</div>
-            </div>
-
-            <ul class="menu-list">
-                <li class="menu-item active">
-                    <a href="{{ route('dashboard') }}">• Dashboard</a>
-                </li>
-
-                @if (auth()->user()->role === 'pemilik')
-                    <li class="menu-item"><a href="{{ route('menus.index') }}">• Menu Martabak</a></li>
-                    <li class="menu-item"><a href="{{ route('bahan-baku.index') }}">• Bahan Baku</a></li>
-                    <li class="menu-item"><a href="{{ route('transaksi.index') }}">• Transaksi</a></li>
-                    <li class="menu-item"><a href="{{ route('catatan-stok.index') }}">• Catatan Stok</a></li>
-                    <li class="menu-item">
-                        <a href="{{ route('users.index') }}">• Pengguna</a>
-                    </li>
-                @else
-                    <li class="menu-item"><a href="{{ route('transaksi.create') }}">• Kasir</a></li>
-                    <!-- <li class="menu-item"><a href="{{ route('transaksi.riwayat') }}">• Riwayat Transaksi</a></li> -->
-                    <li class="menu-item"><a href="{{ route('menus.index') }}">• Menu Martabak</a></li>
-                    <li class="menu-item"><a href="{{ route('bahan-baku.index') }}">• Bahan Baku</a></li>
-                    <li class="menu-item"><a href="{{ route('catatan-stok.index') }}">• Catatan Stok</a></li>
-                @endif
-            </ul>
-        </div>
-
-        <div class="sidebar-footer">
-            <div class="user-box">
-                <div class="user-name">{{ auth()->user()->name }}</div>
-                <div class="user-role">{{ auth()->user()->role === 'pemilik' ? 'Pemilik' : 'Staf' }}</div>
-            </div>
-
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="btn-logout">Logout</button>
-            </form>
-        </div>
-    </aside>
-
-    <main class="main">
-        <div class="page-header">
-            <div>
-                <h1 class="page-title">Dashboard</h1>
-                <p class="page-subtitle">Ringkasan operasional hari ini — Halo, {{ auth()->user()->name }}</p>
-            </div>
-
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                @if (auth()->user()->role === 'pemilik')
-                    <a href="{{ route('users.index') }}" class="btn-primary">Kelola Pengguna</a>
-                @endif
-                <button type="button" class="btn-outline" onclick="alert('')">Unduh laporan</button>
-            </div>
-        </div>
-
-        <section class="stats-grid">
     <div class="stat-card">
-        <div class="stat-label">Penjualan hari ini</div>
+        <div class="stat-top">
+            <span class="stat-label">Penjualan Hari Ini</span>
+            <div class="stat-icon">Rp</div>
+        </div>
+
         <div class="stat-value">
-            Rp {{ number_format($penjualanHariIni, 0, ',', '.') }}
+            Rp {{ number_format($totalPenjualanHariIni, 0, ',', '.') }}
+        </div>
+
+        <div class="stat-description">
+            Total transaksi yang telah selesai
         </div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-label">Jumlah transaksi</div>
-        <div class="stat-value">{{ $jumlahTransaksi }}</div>
-    </div>
+        <div class="stat-top">
+            <span class="stat-label">Transaksi Hari Ini</span>
+            <div class="stat-icon">▤</div>
+        </div>
 
-    <div class="stat-card">
-        <div class="stat-label">Menu terlaris</div>
-        <div class="stat-value" style="font-size:18px;">
-            {{ $menuTerlaris->nama ?? '-' }}
+        <div class="stat-value">
+            {{ $jumlahTransaksiHariIni }}
+        </div>
+
+        <div class="stat-description">
+            Jumlah transaksi berstatus selesai
         </div>
     </div>
 
     <div class="stat-card">
-        <div class="stat-label">Bahan hampir habis</div>
-        <div class="stat-value warn">{{ $bahanHampirHabis->count() }} bahan</div>
+        <div class="stat-top">
+            <span class="stat-label">Stok Menipis</span>
+            <div class="stat-icon">!</div>
+        </div>
+
+        <div class="stat-value">
+            {{ $stokMenipis->count() }}
+        </div>
+
+        <div class="stat-description">
+            Bahan baku perlu diperhatikan
+        </div>
     </div>
-        </section>
 
-<section class="bottom-grid">
-    <div class="panel">
-        <div class="panel-title">Grafik Penjualan 7 Hari Terakhir</div>
+</div>
 
-        <div class="bar-chart">
-            @foreach ($grafikPenjualan as $data)
-                <div class="bar-col">
-                    <div
-                        class="bar-fill"
-                        style="height: {{ $data['tinggi'] }}%;"
-                        title="Rp {{ number_format($data['total'], 0, ',', '.') }}"
-                    ></div>
-                    <span class="bar-day">{{ $data['hari'] }}</span>
+{{-- Grafik dan Menu Terlaris --}}
+<div class="dashboard-grid">
+
+    {{-- Grafik Penjualan --}}
+    <div class="dashboard-section">
+
+        <div class="section-heading">
+            <h3>Grafik Penjualan</h3>
+            <span>7 hari terakhir</span>
+        </div>
+
+        @php
+            $maksPenjualan = max($penjualanMingguan->max('total'), 1);
+        @endphp
+
+        <div class="chart-area">
+
+            @foreach($penjualanMingguan as $data)
+
+                <div class="chart-column">
+
+                    <div class="chart-value">
+                        @if($data['total'] > 0)
+                            {{ number_format($data['total'] / 1000, 0, ',', '.') }} rb
+                        @else
+                            -
+                        @endif
+                    </div>
+
+                    <div class="chart-bar"
+                         style="height: {{ max(4, ($data['total'] / $maksPenjualan) * 140) }}px;">
+                    </div>
+
+                    <div class="chart-label">
+                        {{ $data['hari'] }}
+                    </div>
+
                 </div>
+
             @endforeach
+
         </div>
+
+        <p style="font-size: 11px; color: #88786b; margin-top: 15px;">
+            Grafik menunjukkan omzet dari transaksi yang telah selesai.
+        </p>
+
     </div>
 
-    <div class="panel">
-        <div class="panel-title">Peringatan Stok Minimum</div>
+    {{-- Menu Terlaris --}}
+    <div class="dashboard-section">
 
-        <ul class="stock-list">
-            @forelse ($bahanHampirHabis as $bahan)
-                <li class="stock-item">
-                    <span>{{ $bahan->nama }}</span>
-                    <span class="stock-badge">
-                        {{ number_format($bahan->stok, 2, ',', '.') }}
-                        {{ $bahan->satuan }}
-                    </span>
-                </li>
-            @empty
-                <li class="stock-item">
-                    <span>Semua stok dalam kondisi aman</span>
-                </li>
-            @endforelse
-        </ul>
+        <div class="section-heading">
+            <h3>Menu Martabak Terlaris</h3>
+            <span>5 menu teratas</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Nama Menu</th>
+                        <th>Terjual</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @forelse($menuTerlaris as $menu)
+                        <tr>
+                            <td>
+                                <strong>
+                                    {{ $menu->menu->nama ?? 'Menu tidak ditemukan' }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ $menu->total_terjual }} porsi
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="2" class="empty-stock">
+                                Belum ada data penjualan menu.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
     </div>
-</section>
 
-    </main>
-</body>
-</html>
+</div>
+
+{{-- Peringatan Stok --}}
+<div class="dashboard-section">
+
+    <div class="section-heading">
+        <h3>Peringatan Stok Bahan Baku</h3>
+        <span>Informasi persediaan</span>
+    </div>
+
+    @if($stokMenipis->count() > 0)
+
+        <div class="table-wrapper">
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Bahan Baku</th>
+                        <th>Stok Saat Ini</th>
+                        <th>Stok Minimum</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach($stokMenipis as $index => $bahan)
+                        <tr>
+                            <td>{{ $index + 1 }}</td>
+
+                            <td>
+                                <strong>{{ $bahan->nama }}</strong>
+                            </td>
+
+                            <td>
+                                {{ $bahan->stok }} {{ $bahan->satuan }}
+                            </td>
+
+                            <td>
+                                {{ $bahan->stok_minimum }} {{ $bahan->satuan }}
+                            </td>
+
+                            <td>
+                                <span class="stock-badge">
+                                    Stok Menipis
+                                </span>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+
+            </table>
+        </div>
+
+    @else
+
+        <div class="empty-stock">
+            Tidak ada bahan baku yang stoknya menipis. Persediaan aman!
+        </div>
+
+    @endif
+
+</div>
+
+@endsection
