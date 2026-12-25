@@ -1,3 +1,4 @@
+
 @php $b = $bahanBaku ?? null; @endphp
 
 <div class="field">
@@ -13,8 +14,13 @@
            class="input @error('satuan') is-invalid @enderror"
            value="{{ old('satuan', $b?->satuan) }}" placeholder="kg, tray, liter, ..." required>
     <datalist id="satuan-list">
-        <option value="kg"><option value="gram"><option value="liter"><option value="ml">
-        <option value="tray"><option value="pcs"><option value="pak">
+        <option value="kg">
+        <option value="gram">
+        <option value="liter">
+        <option value="ml">
+        <option value="tray">
+        <option value="pcs">
+        <option value="pak">
     </datalist>
     @error('satuan') <div class="error-text">{{ $message }}</div> @enderror
 </div>
@@ -33,6 +39,16 @@
            class="input @error('stok_minimum') is-invalid @enderror"
            value="{{ old('stok_minimum', $b?->stok_minimum) }}" placeholder="0" required>
     @error('stok_minimum') <div class="error-text">{{ $message }}</div> @enderror
+</div>
+
+<div class="field">
+    <label for="tanggal_kadaluarsa">Tanggal Kedaluwarsa</label>
+    <input id="tanggal_kadaluarsa" name="tanggal_kadaluarsa" type="date"
+           class="input @error('tanggal_kadaluarsa') is-invalid @enderror"
+           value="{{ old('tanggal_kadaluarsa', $b?->tanggal_kadaluarsa?->format('Y-m-d')) }}">
+    @error('tanggal_kadaluarsa')
+        <div class="error-text">{{ $message }}</div>
+    @enderror
 </div>
 
 <div style="display:flex; gap:12px; margin-top:24px;">

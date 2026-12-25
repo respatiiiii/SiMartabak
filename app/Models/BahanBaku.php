@@ -6,7 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class BahanBaku extends Model
 {
-    protected $fillable = ['nama', 'satuan', 'stok', 'stok_minimum'];
+    protected $fillable = [
+        'kode_barang',
+        'nama',
+        'satuan',
+        'stok',
+        'stok_minimum',
+        'tanggal_kadaluarsa',
+    ];
+
+    protected $casts = [
+        'tanggal_kadaluarsa' => 'date',
+    ];
 
     public function menus()
     {
@@ -25,7 +36,38 @@ class BahanBaku extends Model
         return (float) $this->stok < (float) $this->stok_minimum;
     }
 
-    /** 4.00 -> "4", 2.50 -> "2,5" (sesuai desain) */
+    /**
+     * Status otomatis bahan baku:
+     * - Kedaluwarsa
+     * - Mendekati EXP (30 hari)
+     * - Menipis
+     * - Aman
+     */
+    public function getStatusAttribute(): string
+    {
+        // Periksa tanggal kedaluwarsa terlebih dahulu
+        if ($this->tanggal_kadaluarsa) {
+            $today = now()->startOfDay();
+            $tanggalExp = $this->tanggal_kadaluarsa->copy()->startOfDay();
+
+            if ($tanggalExp->lt($today)) {
+                return 'Kedaluwarsa';
+            }
+
+            if ($tanggalExp->lte($today->copy()->addDays(30))) {
+                return 'Mendekati EXP';
+            }
+        }
+
+        // Jika tidak bermasalah dengan tanggal EXP,
+        // periksa jumlah stok
+        if ($this->is_low_stock) {
+            return 'Menipis';
+        }
+
+        return 'Aman';
+    }
+
     public function getStokFormattedAttribute(): string
     {
         return self::formatAngka($this->stok);
@@ -38,6 +80,9 @@ class BahanBaku extends Model
 
     private static function formatAngka($nilai): string
     {
-        return rtrim(rtrim(number_format((float) $nilai, 2, ',', '.'), '0'), ',');
+        return rtrim(
+            rtrim(number_format((float) $nilai, 2, ',', '.'), '0'),
+            ','
+        );
     }
 }
