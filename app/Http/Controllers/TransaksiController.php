@@ -212,6 +212,10 @@ class TransaksiController extends Controller
             }
         }
     }
+    private function roundQty(float $qty): float
+    {
+    return round($qty, 3);
+    }
     protected function redirectWithSuccess(string $route, string $message)
     {
         return redirect()->route($route)->with('success', $message);

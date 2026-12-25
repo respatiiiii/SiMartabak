@@ -1,8 +1,6 @@
-
-@extends('layouts.app')
+@extends('bahan-baku._layout')
 
 @section('title', 'Dashboard')
-@section('page-heading', 'Dashboard')
 
 @section('content')
 
