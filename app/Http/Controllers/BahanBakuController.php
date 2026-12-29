@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\BahanBaku;
+use App\Services\MenuAvailabilityService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Str;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class BahanBakuController extends Controller
@@ -28,6 +29,10 @@ class BahanBakuController extends Controller
             });
         }
 
+                if (in_array($request->input('jenis'), ['utama', 'pendukung'], true)) {
+            $query->where('jenis', $request->input('jenis'));
+        }
+
         // Filter berdasarkan status
         switch ($request->input('status')) {
             case 'expired':
@@ -39,8 +44,17 @@ class BahanBakuController extends Controller
                     ->whereDate('tanggal_kadaluarsa', '<=', $limitDate);
                 break;
 
+            case 'habis':
+                $query->where('stok', '<=', 0)
+                    ->where(function ($q) use ($today) {
+                        $q->whereNull('tanggal_kadaluarsa')
+                            ->orWhereDate('tanggal_kadaluarsa', '>=', $today);
+                    });
+                break;
+
             case 'menipis':
-                $query->whereColumn('stok', '<', 'stok_minimum')
+                $query->where('stok', '>', 0)
+                    ->whereColumn('stok', '<', 'stok_minimum')
                     ->where(function ($q) use ($limitDate) {
                         $q->whereNull('tanggal_kadaluarsa')
                             ->orWhereDate('tanggal_kadaluarsa', '>', $limitDate);
@@ -48,7 +62,8 @@ class BahanBakuController extends Controller
                 break;
 
             case 'aman':
-                $query->whereColumn('stok', '>=', 'stok_minimum')
+                $query->where('stok', '>', 0)
+                    ->whereColumn('stok', '>=', 'stok_minimum')
                     ->where(function ($q) use ($limitDate) {
                         $q->whereNull('tanggal_kadaluarsa')
                             ->orWhereDate('tanggal_kadaluarsa', '>', $limitDate);
@@ -101,6 +116,8 @@ class BahanBakuController extends Controller
             ]);
         });
 
+        app(MenuAvailabilityService::class)->refresh();
+
         return redirect()->route('bahan-baku.index')
             ->with('success', 'Bahan baku berhasil ditambahkan.');
     }
@@ -114,6 +131,8 @@ class BahanBakuController extends Controller
     {
         $bahanBaku->update($this->validated($request, $bahanBaku));
 
+        app(MenuAvailabilityService::class)->refresh();
+
         return redirect()->route('bahan-baku.index')
             ->with('success', 'Bahan baku berhasil diperbarui.');
     }
@@ -122,8 +141,12 @@ class BahanBakuController extends Controller
     {
         try {
             $bahanBaku->delete();
+
+            app(MenuAvailabilityService::class)->refresh();
+
         } catch (QueryException $e) {
-            return redirect()->route('bahan-baku.index')
+            return redirect()
+                ->route('bahan-baku.index')
                 ->with('error', 'Bahan baku tidak bisa dihapus karena masih dipakai data lain.');
         }
 
@@ -136,9 +159,13 @@ class BahanBakuController extends Controller
     {
         return $request->validate([
             'nama' => [
-                'required', 'string', 'max:100',
+                'required',
+                'string',
+                'max:100',
                 Rule::unique('bahan_bakus', 'nama')->ignore($bahanBaku?->id),
             ],
+
+            'jenis' => ['required', Rule::in(['utama', 'pendukung'])],
             'satuan' => ['required', 'string', 'max:30'],
             'stok' => ['required', 'numeric', 'min:0'],
             'stok_minimum' => ['required', 'numeric', 'min:0'],

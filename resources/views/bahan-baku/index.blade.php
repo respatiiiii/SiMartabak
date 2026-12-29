@@ -1,4 +1,3 @@
-
 @extends('bahan-baku._layout')
 
 @section('title', 'Bahan Baku')
@@ -35,7 +34,16 @@
     </div>
 @endif
 
+<div class="filters">
+    @foreach (['' => 'Semua bahan', 'utama' => 'Bahan Utama', 'pendukung' => 'Bahan Pendukung'] as $nilai => $label)
+        <a href="{{ route('bahan-baku.index', array_merge(request()->except('jenis', 'page'), $nilai ? ['jenis' => $nilai] : [])) }}"
+           class="btn {{ request('jenis', '') === $nilai ? 'btn-primary' : 'btn-outline' }}">{{ $label }}</a>
+    @endforeach
+</div>
+
 <form method="GET" action="{{ route('bahan-baku.index') }}" class="filters">
+    <input type="hidden" name="jenis" value="{{ request('jenis') }}">
+
     <input
         type="text"
         name="search"
@@ -46,6 +54,7 @@
 
     <select name="status" class="select" onchange="this.form.submit()">
         <option value="">Semua status</option>
+        <option value="habis" @selected(request('status') === 'habis')>Habis</option>
         <option value="aman" @selected(request('status') === 'aman')>Aman</option>
         <option value="menipis" @selected(request('status') === 'menipis')>Menipis</option>
         <option value="mendekati_exp" @selected(request('status') === 'mendekati_exp')>Mendekati Exp</option>
@@ -71,6 +80,7 @@
             <tr>
                 <th>Kode Barang</th>
                 <th>Nama Bahan</th>
+                <th>Jenis</th>
                 <th>Satuan</th>
                 <th>Stok</th>
                 <th>Stok Minimum</th>
@@ -105,6 +115,7 @@
                 <tr>
                     <td>{{ $item->kode_barang }}</td>
                     <td>{{ $item->nama }}</td>
+                    <td>{{ ucfirst($item->jenis) }}</td>
                     <td>{{ $item->satuan }}</td>
                     <td>{{ $item->stok_formatted }}</td>
                     <td>{{ $item->stok_minimum_formatted }}</td>
@@ -118,6 +129,8 @@
                             <span class="pill pill-danger">Expired</span>
                         @elseif ($status === 'mendekati_exp')
                             <span class="pill pill-danger">Mendekati Exp</span>
+                        @elseif ((float) $item->stok <= 0)
+                            <span class="pill pill-danger">Habis</span>
                         @elseif ($status === 'menipis')
                             <span class="pill pill-danger">Menipis</span>
                         @else
@@ -149,7 +162,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ $isOwner ? 8 : 7 }}" class="empty">
+                    <td colspan="{{ $isOwner ? 9 : 8 }}" class="empty">
                         Belum ada data bahan baku.
                     </td>
                 </tr>

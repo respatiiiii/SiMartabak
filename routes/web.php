@@ -52,6 +52,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('menus', [MenuController::class, 'index'])
             ->name('menus.index');
+
+        Route::post('menus/pemakaian', [MenuController::class, 'storePemakaian'])
+            ->name('menus.pemakaian');
     });
 
     // Fitur khusus Pemilik

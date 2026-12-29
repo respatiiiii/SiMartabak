@@ -13,6 +13,7 @@ class BahanBaku extends Model
         'stok',
         'stok_minimum',
         'tanggal_kadaluarsa',
+        'jenis',
     ];
 
     protected $casts = [

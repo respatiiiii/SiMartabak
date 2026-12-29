@@ -9,6 +9,15 @@
 </div>
 
 <div class="field">
+    <label for="jenis">Jenis bahan</label>
+    <select id="jenis" name="jenis" class="select" style="width:100%;" required>
+        <option value="">Pilih jenis</option>
+        <option value="utama" @selected(old('jenis', $b?->jenis) === 'utama')>Utama</option>
+        <option value="pendukung" @selected(old('jenis', $b?->jenis) === 'pendukung')>Pendukung (topping)</option>
+    </select>
+</div>
+
+<div class="field">
     <label for="satuan">Satuan</label>
     <input id="satuan" name="satuan" type="text" list="satuan-list"
            class="input @error('satuan') is-invalid @enderror"
