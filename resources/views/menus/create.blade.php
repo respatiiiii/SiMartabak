@@ -7,17 +7,16 @@
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Tambah Menu Martabak</h1>
+        <h1 class="page-title">Tambah Menu Martabak 78</h1>
         <p class="page-subtitle">
-            Tambahkan menu baru beserta harga dan komposisi bahan bakunya.
+            Atur harga dan resep bahan baku untuk setiap ukuran loyang.
         </p>
     </div>
 </div>
 
 @if($errors->any())
     <div class="alert alert-danger">
-        <strong>Periksa kembali data yang kamu masukkan:</strong>
-        <ul style="margin: 8px 0 0 20px;">
+        <ul>
             @foreach($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
@@ -30,91 +29,139 @@
         @csrf
 
         <div class="field">
-            <label for="nama">Nama Menu</label>
+            <label>Nama Menu</label>
             <input
-                type="text"
-                id="nama"
-                name="nama"
                 class="input"
+                type="text"
+                name="nama"
                 value="{{ old('nama') }}"
                 placeholder="Contoh: Martabak Cokelat Keju"
                 required
             >
-            @error('nama')
-                <div class="error-text">{{ $message }}</div>
-            @enderror
         </div>
 
-        <div class="field">
-            <label for="harga">Harga (Rp)</label>
-            <input
-                type="number"
-                id="harga"
-                name="harga"
-                class="input"
-                value="{{ old('harga') }}"
-                placeholder="Contoh: 25000"
-                min="1"
-                required
-            >
-            @error('harga')
-                <div class="error-text">{{ $message }}</div>
-            @enderror
-        </div>
-
-        <div style="margin-top: 24px; margin-bottom: 14px;">
-            <h3 style="font-size: 16px; color: #24160d;">
-                Komposisi Bahan Baku
-            </h3>
-            <p class="page-subtitle">
-                Pilih bahan baku dan masukkan jumlah pemakaian.
-                Baris yang tidak digunakan boleh dikosongkan.
-            </p>
-        </div>
-
-        @for($i = 0; $i < 4; $i++)
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">
-                        Bahan Baku {{ $i + 1 }}
-                    </label>
-
-                    <select
-                        name="komposisi[{{ $i }}][bahan_baku_id]"
-                        class="select"
-                    >
-                        <option value="">-- Pilih Bahan Baku --</option>
-
-                        @foreach($bahanBakus as $b)
-                            <option
-                                value="{{ $b->id }}"
-                                {{ old("komposisi.$i.bahan_baku_id") == $b->id ? 'selected' : '' }}
-                            >
-                                {{ $b->nama }} ({{ $b->satuan }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">
-                        Jumlah Pemakaian
-                    </label>
-
-                    <input
-                        type="number"
-                        step="0.01"
-                        min="0.01"
-                        name="komposisi[{{ $i }}][jumlah_pakai]"
-                        class="input"
-                        value="{{ old("komposisi.$i.jumlah_pakai") }}"
-                        placeholder="Masukkan jumlah"
-                    >
-                </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+            <div class="field">
+                <label>Harga Loyang Besar (Rp)</label>
+                <input
+                    class="input"
+                    type="number"
+                    name="harga_besar"
+                    min="0"
+                    value="{{ old('harga_besar') }}"
+                    required
+                >
             </div>
-        @endfor
 
-        <div style="display:flex; gap:10px; margin-top:24px; flex-wrap:wrap;">
+            <div class="field">
+                <label>Harga Loyang Sedang (Rp)</label>
+                <input
+                    class="input"
+                    type="number"
+                    name="harga_sedang"
+                    min="0"
+                    value="{{ old('harga_sedang') }}"
+                    required
+                >
+            </div>
+        </div>
+
+        <h3 style="margin-top:25px;">Komposisi Bahan Baku</h3>
+
+        <p class="page-subtitle">
+            Masukkan takaran bahan untuk satu loyang besar dan satu loyang sedang.
+        </p>
+
+        <div id="daftar-bahan-baku">
+            @php
+                $komposisiLama = old('komposisi', [
+                    [
+                        'bahan_baku_id' => '',
+                        'jumlah_pakai_besar' => '',
+                        'jumlah_pakai_sedang' => ''
+                    ]
+                ]);
+            @endphp
+
+            @foreach($komposisiLama as $i => $komposisi)
+                <div class="bahan-item" style="border:1px solid #e5e7eb;padding:15px;border-radius:10px;margin-bottom:15px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                        <strong class="nomor-bahan">Bahan Baku {{ $i + 1 }}</strong>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline tombol-hapus"
+                            onclick="hapusBahan(this)"
+                            style="{{ count($komposisiLama) === 1 ? 'display:none;' : '' }}"
+                        >
+                            Hapus
+                        </button>
+                    </div>
+
+                    <div style="margin-bottom:12px;">
+                        <label>Pilih Bahan Baku</label>
+
+                        <select
+                            class="select"
+                            name="komposisi[{{ $i }}][bahan_baku_id]"
+                            required
+                        >
+                            <option value="">Pilih Bahan</option>
+
+                            @foreach($bahanBakus as $b)
+                                <option
+                                    value="{{ $b->id }}"
+                                    {{ ($komposisi['bahan_baku_id'] ?? '') == $b->id ? 'selected' : '' }}
+                                >
+                                    {{ $b->nama }} ({{ $b->satuan }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div>
+                            <label>Takaran Besar</label>
+                            <input
+                                class="input"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                name="komposisi[{{ $i }}][jumlah_pakai_besar]"
+                                value="{{ $komposisi['jumlah_pakai_besar'] ?? '' }}"
+                                placeholder="Jumlah"
+                                required
+                            >
+                        </div>
+
+                        <div>
+                            <label>Takaran Sedang</label>
+                            <input
+                                class="input"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                name="komposisi[{{ $i }}][jumlah_pakai_sedang]"
+                                value="{{ $komposisi['jumlah_pakai_sedang'] ?? '' }}"
+                                placeholder="Jumlah"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-outline"
+            onclick="tambahBahan()"
+            style="margin-top:5px;"
+        >
+            + Tambah Bahan Baku
+        </button>
+
+        <div style="display:flex;gap:10px;margin-top:25px;flex-wrap:wrap;">
             <button type="submit" class="btn btn-primary">
                 Simpan Menu
             </button>
@@ -123,8 +170,104 @@
                 Batal
             </a>
         </div>
-
     </form>
 </div>
+
+<script>
+    let nomorBahan = {{ count($komposisiLama) }};
+
+    function tambahBahan() {
+        const daftar = document.getElementById('daftar-bahan-baku');
+        const index = nomorBahan++;
+
+        const bahan = document.createElement('div');
+        bahan.className = 'bahan-item';
+        bahan.style.cssText = 'border:1px solid #e5e7eb;padding:15px;border-radius:10px;margin-bottom:15px;';
+
+        bahan.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <strong class="nomor-bahan">Bahan Baku</strong>
+
+                <button
+                    type="button"
+                    class="btn btn-outline tombol-hapus"
+                    onclick="hapusBahan(this)"
+                >
+                    Hapus
+                </button>
+            </div>
+
+            <div style="margin-bottom:12px;">
+                <label>Pilih Bahan Baku</label>
+
+                <select
+                    class="select"
+                    name="komposisi[${index}][bahan_baku_id]"
+                    required
+                >
+                    <option value="">Pilih Bahan</option>
+
+                    @foreach($bahanBakus as $b)
+                        <option value="{{ $b->id }}">
+                            {{ $b->nama }} ({{ $b->satuan }})
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                <div>
+                    <label>Takaran Besar</label>
+                    <input
+                        class="input"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="komposisi[${index}][jumlah_pakai_besar]"
+                        placeholder="Jumlah"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label>Takaran Sedang</label>
+                    <input
+                        class="input"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="komposisi[${index}][jumlah_pakai_sedang]"
+                        placeholder="Jumlah"
+                        required
+                    >
+                </div>
+            </div>
+        `;
+
+        daftar.appendChild(bahan);
+        perbaruiNomor();
+    }
+
+    function hapusBahan(tombol) {
+        const daftar = document.getElementById('daftar-bahan-baku');
+
+        if (daftar.children.length <= 1) {
+            return;
+        }
+
+        tombol.closest('.bahan-item').remove();
+        perbaruiNomor();
+    }
+
+    function perbaruiNomor() {
+        const daftar = document.querySelectorAll('.bahan-item');
+
+        daftar.forEach((item, index) => {
+            item.querySelector('.nomor-bahan').textContent = 'Bahan Baku ' + (index + 1);
+            item.querySelector('.tombol-hapus').style.display =
+                daftar.length === 1 ? 'none' : 'inline-block';
+        });
+    }
+</script>
 
 @endsection

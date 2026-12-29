@@ -1,3 +1,4 @@
+
 @extends('bahan-baku._layout')
 
 @section('title', 'Bahan Baku')
@@ -18,6 +19,7 @@
 @if (session('success'))
     <div class="alert alert-success">{{ session('success') }}</div>
 @endif
+
 @if (session('error'))
     <div class="alert alert-danger">{{ session('error') }}</div>
 @endif
@@ -31,6 +33,7 @@
 
     <select name="status" class="select" onchange="this.form.submit()">
         <option value="">Semua status</option>
+        <option value="habis" @selected(request('status') === 'habis')>Habis</option>
         <option value="menipis" @selected(request('status') === 'menipis')>Menipis</option>
         <option value="aman" @selected(request('status') === 'aman')>Aman</option>
     </select>
@@ -51,7 +54,9 @@
                 <th>Stok</th>
                 <th>Stok minimum</th>
                 <th>Status</th>
-                @if ($isOwner) <th>Aksi</th> @endif
+                @if ($isOwner)
+                    <th>Aksi</th>
+                @endif
             </tr>
         </thead>
         <tbody>
@@ -62,16 +67,20 @@
                     <td>{{ $item->stok_formatted }}</td>
                     <td>{{ $item->stok_minimum_formatted }}</td>
                     <td>
-                        @if ($item->is_low_stock)
+                        @if ((float) $item->stok <= 0)
+                            <span class="pill pill-danger">Habis</span>
+                        @elseif ($item->is_low_stock)
                             <span class="pill pill-danger">Menipis</span>
                         @else
                             <span class="pill pill-ok">Aman</span>
                         @endif
                     </td>
+
                     @if ($isOwner)
                         <td>
                             <div class="actions">
                                 <a href="{{ route('bahan-baku.edit', $item) }}" class="link-action">Ubah</a>
+
                                 <form action="{{ route('bahan-baku.destroy', $item) }}" method="POST"
                                       onsubmit="return confirm('Hapus bahan {{ e($item->nama) }}?')">
                                     @csrf
@@ -83,7 +92,11 @@
                     @endif
                 </tr>
             @empty
-                <tr><td colspan="{{ $isOwner ? 6 : 5 }}" class="empty">Belum ada data bahan baku.</td></tr>
+                <tr>
+                    <td colspan="{{ $isOwner ? 6 : 5 }}" class="empty">
+                        Belum ada data bahan baku.
+                    </td>
+                </tr>
             @endforelse
         </tbody>
     </table>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BahanBaku;
+use App\Services\MenuAvailabilityService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ class BahanBakuController extends Controller
         $sort = in_array($request->input('sort'), ['nama', 'stok', 'stok_minimum'], true)
             ? $request->input('sort')
             : 'nama';
+
         $query->orderBy($sort, 'asc')->orderBy('id');
 
         $bahanBakus = $query->paginate(10)->withQueryString();
@@ -43,7 +45,11 @@ class BahanBakuController extends Controller
     {
         BahanBaku::create($this->validated($request));
 
-        return redirect()->route('bahan-baku.index')->with('success', 'Bahan baku ditambahkan.');
+        app(MenuAvailabilityService::class)->refresh();
+
+        return redirect()
+            ->route('bahan-baku.index')
+            ->with('success', 'Bahan baku ditambahkan.');
     }
 
     public function edit(BahanBaku $bahanBaku)
@@ -55,31 +61,45 @@ class BahanBakuController extends Controller
     {
         $bahanBaku->update($this->validated($request, $bahanBaku));
 
-        return redirect()->route('bahan-baku.index')->with('success', 'Bahan baku diperbarui.');
+        app(MenuAvailabilityService::class)->refresh();
+
+        return redirect()
+            ->route('bahan-baku.index')
+            ->with('success', 'Bahan baku diperbarui.');
     }
 
     public function destroy(BahanBaku $bahanBaku)
     {
         try {
             $bahanBaku->delete();
+
+            app(MenuAvailabilityService::class)->refresh();
+
         } catch (QueryException $e) {
-            return redirect()->route('bahan-baku.index')
+            return redirect()
+                ->route('bahan-baku.index')
                 ->with('error', 'Bahan baku tidak bisa dihapus karena masih dipakai data lain.');
         }
 
-        return redirect()->route('bahan-baku.index')->with('success', 'Bahan baku dihapus.');
+        return redirect()
+            ->route('bahan-baku.index')
+            ->with('success', 'Bahan baku dihapus.');
     }
 
     private function validated(Request $request, ?BahanBaku $bahanBaku = null): array
     {
         return $request->validate([
             'nama' => [
-                'required', 'string', 'max:100',
+                'required',
+                'string',
+                'max:100',
                 Rule::unique('bahan_bakus', 'nama')->ignore($bahanBaku?->id),
             ],
+
             'satuan' => ['required', 'string', 'max:30'],
             'stok' => ['required', 'numeric', 'min:0'],
             'stok_minimum' => ['required', 'numeric', 'min:0'],
+
         ], [
             'nama.required' => 'Nama bahan wajib diisi.',
             'nama.unique' => 'Nama bahan sudah terdaftar.',
