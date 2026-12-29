@@ -4,83 +4,89 @@ namespace App\Http\Controllers;
 
 use App\Models\BahanBaku;
 use App\Models\Transaksi;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Penjualan hari ini, hanya transaksi yang selesai
-        $penjualanHariIni = Transaksi::whereDate('tanggal', today())
-            ->where('status', 'selesai')
-            ->sum('total_bayar');
+        $range = (int) $request->input('range', 7);
 
-        // Jumlah transaksi selesai hari ini
-        $jumlahTransaksi = Transaksi::whereDate('tanggal', today())
-            ->where('status', 'selesai')
+        if (! in_array($range, [7, 30, 365], true)) {
+            $range = 7;
+        }
+
+        $mulai = Carbon::today()->subDays($range - 1);
+        $akhir = Carbon::today()->endOfDay();
+
+        // Transaksi selesai dalam periode terpilih
+        $selesai = Transaksi::where('status', 'selesai')
+            ->whereBetween('tanggal', [$mulai, $akhir]);
+
+        $penjualanHariIni = (clone $selesai)->sum('total_bayar');
+        $jumlahTransaksi = (clone $selesai)->count();
+
+        $transaksiPending = Transaksi::where('status', 'diproses')
+            ->whereBetween('tanggal', [$mulai, $akhir])
             ->count();
 
-        // Mencari menu yang paling banyak terjual
-        $menuTerlaris = DB::table('detail_transaksis')
+        // Lima menu terlaris
+        $menuTerlarisList = DB::table('detail_transaksis')
             ->join('menus', 'detail_transaksis.menu_id', '=', 'menus.id')
             ->join('transaksis', 'detail_transaksis.transaksi_id', '=', 'transaksis.id')
             ->where('transaksis.status', 'selesai')
-            ->whereDate('transaksis.tanggal', today())
-            ->select('menus.nama', DB::raw('SUM(detail_transaksis.qty) as total_terjual'))
+            ->whereBetween('transaksis.tanggal', [$mulai, $akhir])
+            ->select('menus.nama', DB::raw('SUM(detail_transaksis.qty) as total_qty'))
             ->groupBy('menus.id', 'menus.nama')
-            ->orderByDesc('total_terjual')
-            ->first();
+            ->orderByDesc('total_qty')
+            ->limit(5)
+            ->get();
 
-        // Menghitung bahan baku yang stoknya mencapai batas minimum
+        // Peringatan stok dan kedaluwarsa
         $bahanHampirHabis = BahanBaku::whereColumn('stok', '<=', 'stok_minimum')
             ->orderBy('stok')
             ->get();
 
-        // Mengambil penjualan 7 hari terakhir
-        $awalPeriode = Carbon::today()->subDays(6);
+        $bahanDekatExpired = BahanBaku::select('*', 'tanggal_kadaluarsa as tanggal_expired')
+            ->whereDate('tanggal_kadaluarsa', '<=', Carbon::today()->addDays(30))
+            ->orderBy('tanggal_kadaluarsa')
+            ->get();
 
-        $dataPenjualan = Transaksi::selectRaw(
-                'DATE(tanggal) as tanggal, SUM(total_bayar) as total'
-            )
-            ->where('status', 'selesai')
-            ->whereDate('tanggal', '>=', $awalPeriode)
-            ->whereDate('tanggal', '<=', today())
-            ->groupBy('tanggal')
-            ->pluck('total', 'tanggal');
+        $totalSku = BahanBaku::count();
 
-        // Menyiapkan data grafik
-        $namaHari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+        // Data grafik: harian, atau bulanan untuk 1 tahun
+        $perHari = (clone $selesai)
+            ->selectRaw('DATE(tanggal) as hari, SUM(total_bayar) as total')
+            ->groupByRaw('DATE(tanggal)')
+            ->pluck('total', 'hari');
 
-        $grafikPenjualan = [];
+        $grafik = [];
 
-        for ($i = 0; $i < 7; $i++) {
-            $tanggal = Carbon::today()->subDays(6 - $i);
-            $tanggalKey = $tanggal->format('Y-m-d');
+        for ($tgl = $mulai->copy(); $tgl->lte($akhir); $tgl->addDay()) {
+            $label = $range === 365
+                ? $tgl->locale('id')->translatedFormat('M y')
+                : ($range === 30 ? $tgl->format('d/m') : $tgl->locale('id')->translatedFormat('D'));
 
-            $grafikPenjualan[] = [
-                'hari' => $namaHari[$tanggal->dayOfWeek],
-                'total' => (float) ($dataPenjualan[$tanggalKey] ?? 0),
-            ];
+            $grafik[$label] = ($grafik[$label] ?? 0)
+                + (float) ($perHari[$tgl->format('Y-m-d')] ?? 0);
         }
 
-        // Menghitung tinggi batang grafik
-        $nilaiMaksimum = max(array_column($grafikPenjualan, 'total'));
-
-        foreach ($grafikPenjualan as &$data) {
-            $data['tinggi'] = $nilaiMaksimum > 0
-                ? max(2, ($data['total'] / $nilaiMaksimum) * 100)
-                : 2;
-        }
-
-        unset($data);
+        $grafikLabels = array_keys($grafik);
+        $grafikValues = array_values($grafik);
 
         return view('dashboard', compact(
+            'range',
             'penjualanHariIni',
             'jumlahTransaksi',
-            'menuTerlaris',
+            'transaksiPending',
+            'menuTerlarisList',
             'bahanHampirHabis',
-            'grafikPenjualan'
+            'bahanDekatExpired',
+            'totalSku',
+            'grafikLabels',
+            'grafikValues'
         ));
     }
 }

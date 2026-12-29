@@ -16,9 +16,10 @@
             display: flex;
         }
 
-        /* ===== Sidebar (disamakan dengan dashboard) ===== */
         .sidebar {
             width: 245px;
+            height: 100vh;
+            min-height: 100vh;
             background: #24150c;
             color: #f5ece2;
             display: flex;
@@ -26,7 +27,11 @@
             justify-content: space-between;
             padding: 24px 16px;
             flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
         }
+
         .brand {
             display: flex; align-items: center; gap: 10px;
             padding: 0 8px 22px;
@@ -46,7 +51,11 @@
         .menu-item.active a { background: #e3a038; color: #24150c; font-weight: 700; }
         .menu-item.soon span { opacity: 0.58; cursor: default; }
         .tag-soon { font-size: 10px; background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 6px; color: #e6d5c3; }
-        .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px; }
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 16px;
+            margin-top: auto;
+        }
         .user-box { padding: 0 8px 12px; }
         .user-name { font-size: 14px; font-weight: 700; color: #ffffff; }
         .user-role {
@@ -142,15 +151,81 @@
             body { flex-direction: column; }
             .sidebar { width: 100%; }
         }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid #eee5da;
+            border-radius: 14px;
+        }
+
+        .table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-wrap thead th {
+            background: #f8f3ed;
+            color: #554638;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            padding: 13px 14px;
+            border-bottom: 1px solid #e9dfd3;
+            text-transform: none;
+        }
+
+        .table-wrap tbody td {
+            padding: 13px 14px;
+            font-size: 13px;
+            border-bottom: 1px solid #eee9e2;
+            color: #3d332c;
+        }
+
+        .table-wrap tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-wrap tbody tr:hover {
+            background: #fdfaf6;
+        }
+            
+        .card.table-wrap {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .card.table-wrap table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .card.table-wrap thead th {
+        text-transform: none !important;
+        }
     </style>
 </head>
 <body>
 @php
     $isOwner = auth()->user()->role === 'pemilik';
-    // Menu yang route-nya belum ada tampil redup ("Tim"), otomatis jadi link kalau route-nya sudah dibuat
+
     $nav = $isOwner
-        ? [['Dashboard','dashboard'],['Menu Martabak','menus.index'],['Bahan Baku','bahan-baku.index'],['Transaksi','transaksi.index'],['Catatan Stok','catatan-stok.index'],['Laporan','laporan.index'],['Pengguna','users.index']]
-        : [['Dashboard','dashboard'],['Kasir','kasir.index'],['Riwayat Transaksi','transaksi.index'],['Menu Martabak','menus.index'],['Bahan Baku','bahan-baku.index'],['Catatan Stok','catatan-stok.index']];
+        ? [
+            ['Dashboard', 'dashboard'],
+            ['Menu Martabak', 'menus.index'],
+            ['Bahan Baku', 'bahan-baku.index'],
+            ['Transaksi', 'transaksi.index'],
+            ['Catatan Stok', 'catatan-stok.index'],
+            ['Laporan', 'laporan.index'],
+            ['Pengguna', 'users.index'],
+        ]
+        : [
+            ['Dashboard', 'dashboard'],
+            ['Kasir', 'transaksi.create'],
+            ['Riwayat Transaksi', 'transaksi.index'],
+            ['Menu Martabak', 'menus.index'],
+            ['Bahan Baku', 'bahan-baku.index'],
+            ['Catatan Stok', 'catatan-stok.index'],
+        ];
 @endphp
 
 <aside class="sidebar">
