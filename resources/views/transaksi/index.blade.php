@@ -1,4 +1,3 @@
-
 @extends('bahan-baku._layout')
 
 @section('title', 'Riwayat Transaksi')
@@ -8,7 +7,7 @@
         <div>
             <h1 class="page-title">Riwayat Transaksi</h1>
             <p class="page-subtitle">
-                Pantau transaksi masuk, status pesanan, dan pembatalan
+                Pantau transaksi masuk, status pesanan, pembayaran, dan pembatalan
             </p>
         </div>
 
@@ -74,6 +73,7 @@
                     <th>Tanggal</th>
                     <th>Kasir</th>
                     <th>Total Bayar</th>
+                    <th>Pembayaran</th>
                     <th>Status</th>
                     <th>Aksi</th>
                 </tr>
@@ -94,6 +94,18 @@
                             <strong>
                                 Rp {{ number_format($trx->total_bayar, 0, ',', '.') }}
                             </strong>
+                        </td>
+
+                        <td>
+                            <span class="pill">
+                                {{ strtoupper($trx->metode_pembayaran ?? '-') }}
+                            </span>
+                            <div class="page-subtitle" style="margin-top: 4px;">
+                                {{ $trx->status_pembayaran ?? 'belum_bayar' }}
+                                @if ($trx->metode_pembayaran === 'cash' && (float) $trx->kembalian > 0)
+                                    • Kembali: Rp {{ number_format($trx->kembalian, 0, ',', '.') }}
+                                @endif
+                            </div>
                         </td>
 
                         <td>
@@ -122,21 +134,18 @@
                                         Edit Item
                                     </a>
 
-                                    <form action="{{ route('transaksi.status', $trx) }}"
-                                          method="POST"
-                                          style="display: inline;">
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <input type="hidden" name="status" value="selesai">
-
-                                        <button type="submit" class="link-action">
-                                            Selesai
-                                        </button>
-                                    </form>
+                                    <a href="{{ route('transaksi.bayar', $trx) }}"
+                                       class="link-action">
+                                        Selesai &amp; Bayar
+                                    </a>
+                                @elseif ($trx->status === 'selesai' && ($trx->status_pembayaran ?? 'belum_bayar') !== 'lunas')
+                                    <a href="{{ route('transaksi.bayar', $trx) }}"
+                                       class="link-action">
+                                        Bayar
+                                    </a>
                                 @endif
 
-                                @if ($trx->status !== 'batal')
+                                @if ($trx->status !== 'batal' && ($trx->status_pembayaran ?? 'belum_bayar') !== 'lunas')
                                     <form action="{{ route('transaksi.cancel', $trx) }}"
                                           method="POST"
                                           style="display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap;">
@@ -164,7 +173,7 @@
 
                 @empty
                     <tr>
-                        <td colspan="6" style="text-align: center; padding: 24px;">
+                        <td colspan="7" style="text-align: center; padding: 24px;">
                             Belum ada data transaksi.
                         </td>
                     </tr>

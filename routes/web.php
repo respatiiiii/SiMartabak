@@ -9,6 +9,7 @@ use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\CatatanStokController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PembayaranTransaksiController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -32,6 +33,11 @@ Route::middleware('auth')->group(function () {
         ->name('transaksi.cancel');
     Route::get('/transaksi/riwayat', [TransaksiController::class, 'riwayat'])
         ->name('transaksi.riwayat');
+    Route::get('/transaksi/{transaksi}/bayar', [PembayaranTransaksiController::class, 'show'])->name('transaksi.bayar');
+    Route::post('/transaksi/{transaksi}/bayar/cash', [PembayaranTransaksiController::class, 'bayarCash'])->name('transaksi.bayar.cash');
+    Route::post('/transaksi/{transaksi}/bayar/qris', [PembayaranTransaksiController::class, 'buatQris'])->name('transaksi.bayar.qris');
+    Route::post('/transaksi/{transaksi}/bayar/qris/konfirmasi', [PembayaranTransaksiController::class, 'konfirmasiQris'])->name('transaksi.bayar.qris.konfirmasi');
+    
 
     // Catatan Stok
     Route::get('/catatan-stok', [CatatanStokController::class, 'index'])
@@ -76,4 +82,5 @@ Route::middleware('auth')->group(function () {
         Route::resource('menus', MenuController::class)
             ->except(['index', 'show']);
     });
+    Route::post('/midtrans/callback', [PembayaranTransaksiController::class, 'callback'])->name('midtrans.callback');
 });

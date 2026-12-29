@@ -1,5 +1,7 @@
-
-@php $b = $bahanBaku ?? null; @endphp
+@php
+    $b = $bahanBaku ?? null;
+    $stokMinimumTetap = 5;
+@endphp
 
 <div class="field">
     <label for="nama">Nama bahan</label>
@@ -43,11 +45,12 @@
 </div>
 
 <div class="field">
-    <label for="stok_minimum">Stok minimum</label>
-    <input id="stok_minimum" name="stok_minimum" type="number" step="0.01" min="0"
-           class="input @error('stok_minimum') is-invalid @enderror"
-           value="{{ old('stok_minimum', $b?->stok_minimum) }}" placeholder="0" required>
-    @error('stok_minimum') <div class="error-text">{{ $message }}</div> @enderror
+    <label for="stok_minimum">Stok minimum (tetap)</label>
+    <input id="stok_minimum" type="number" step="0.01" min="0"
+           class="input"
+           value="{{ $stokMinimumTetap }}" readonly aria-readonly="true"
+           style="background:#f3ece2; color:#6b5b4b; cursor:not-allowed;">
+    <input type="hidden" name="stok_minimum" value="{{ $stokMinimumTetap }}">
 </div>
 
 <div class="field">
