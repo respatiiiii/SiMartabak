@@ -31,29 +31,7 @@ class TransaksiController extends Controller
 
     public function create()
     {
-        $menus = Menu::with('bahanBakus')->orderBy('nama')->get();
-
-        // Sinkronkan status ketersediaan menu dengan resep & stok bahan baku
-        $menus->each(function (Menu $menu) {
-            if ($menu->bahanBakus->isEmpty()) {
-                $menu->is_available = false;
-                $menu->status_reason = 'Resep belum diatur.';
-                return;
-            }
-
-            $cukup = true;
-            foreach ($menu->bahanBakus as $bahan) {
-                $butuh = $this->roundQty((float) $bahan->pivot->jumlah_pakai);
-                if ((float) $bahan->stok < $butuh) {
-                    $cukup = false;
-                    break;
-                }
-            }
-
-            $menu->is_available = $cukup;
-            $menu->status_reason = $cukup ? 'Sedang • Besar' : 'Stok bahan kurang.';
-        });
-
+        $menus = Menu::with('bahanBakus')->where('is_available', true)->orderBy('nama')->get();
         return view('transaksi.create', compact('menus'));
     }
 
@@ -63,16 +41,16 @@ class TransaksiController extends Controller
             ->filter(fn ($row) => !empty($row['menu_id']))
             ->values()
             ->all();
-        $request->merge(['items' => $filteredItems]);
+            $request->merge(['items' => $filteredItems]);
 
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*.menu_id' => ['required', 'exists:menus,id'],
             'items.*.qty' => ['required', 'integer', 'min:1'],
+            'items.*.ukuran_loyang' => ['required', 'in:Sedang,Besar'],
         ]);
 
-        /** @var Transaksi $transaksi */
-        $transaksi = DB::transaction(function () use ($validated) {
+        DB::transaction(function () use ($validated) {
             $totalBayar = 0;
             $preparedItems = [];
 
@@ -92,38 +70,18 @@ class TransaksiController extends Controller
                 ];
             }
 
-            $trx = Transaksi::create([
+            $transaksi = Transaksi::create([
                 'kode_transaksi' => 'TRX-' . now()->format('YmdHis') . '-' . rand(10, 99),
                 'user_id' => Auth::id(),
                 'tanggal' => now(),
                 'total_bayar' => $totalBayar,
                 'status' => 'diproses',
-                'status_pembayaran' => 'belum_bayar',
             ]);
 
             foreach ($preparedItems as $item) {
-                $trx->details()->create($item);
+                $transaksi->details()->create($item);
             }
-
-            return $trx;
         });
-
-        $nomorUrutHariIni = Transaksi::whereDate('created_at', today())->count();
-
-        if ($request->expectsJson() || $request->ajax()) {
-            return response()->json([
-                'ok' => true,
-                'transaksi' => [
-                    'id' => $transaksi->id,
-                    'kode_transaksi' => $transaksi->kode_transaksi,
-                    'nomor_antrean' => 'Pesanan #' . $nomorUrutHariIni,
-                    'tanggal' => (string) $transaksi->tanggal,
-                    'kasir' => Auth::user()->name ?? '-',
-                    'total_bayar' => (float) $transaksi->total_bayar,
-                    'status_pembayaran' => $transaksi->status_pembayaran ?? 'belum_bayar',
-                ],
-            ], 201);
-        }
 
         return $this->redirectWithSuccess('transaksi.index', 'Transaksi berhasil dibuat.');
     }
@@ -131,7 +89,6 @@ class TransaksiController extends Controller
     public function show(Transaksi $transaksi)
     {
         $transaksi->load(['details.menu', 'user']);
-
         return view('transaksi.show', compact('transaksi'));
     }
 
@@ -154,7 +111,7 @@ class TransaksiController extends Controller
             ->filter(fn ($row) => !empty($row['menu_id']))
             ->values()
             ->all();
-        $request->merge(['items' => $filteredItems]);
+            $request->merge(['items' => $filteredItems]);
 
         if ($transaksi->status !== 'diproses') {
             abort(403, 'Transaksi yang sudah selesai atau batal tidak dapat diubah.');
@@ -164,6 +121,7 @@ class TransaksiController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.menu_id' => ['required', 'exists:menus,id'],
             'items.*.qty' => ['required', 'integer', 'min:1'],
+            'items.*.ukuran_loyang' => ['required', 'in:Sedang,Besar'],
         ]);
 
         DB::transaction(function () use ($validated, $transaksi) {
@@ -205,10 +163,6 @@ class TransaksiController extends Controller
             return back()->withErrors(['status' => 'Transaksi yang sudah dibatalkan tidak dapat diubah statusnya.']);
         }
 
-        if ($validated['status'] === 'selesai' && $transaksi->status_pembayaran !== 'lunas') {
-            return redirect()->route('transaksi.bayar', $transaksi);
-        }
-
         $transaksi->update(['status' => $validated['status']]);
 
         return $this->backWithSuccess('Status transaksi diperbarui.');
@@ -222,10 +176,6 @@ class TransaksiController extends Controller
 
         if ($transaksi->status === 'batal') {
             return back()->withErrors(['status' => 'Transaksi sudah dibatalkan.']);
-        }
-
-        if ($transaksi->status_pembayaran === 'lunas') {
-            return back()->withErrors(['status' => 'Transaksi yang sudah lunas tidak dapat dibatalkan.']);
         }
 
         DB::transaction(function () use ($transaksi, $validated) {
@@ -264,12 +214,11 @@ class TransaksiController extends Controller
             }
         }
     }
-
     private function roundQty(float $qty): float
     {
         return round($qty, 3);
     }
-
+    
     protected function redirectWithSuccess(string $route, string $message)
     {
         return redirect()->route($route)->with('success', $message);

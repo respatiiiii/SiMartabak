@@ -16,7 +16,8 @@
             return [
                 'id' => $m->id,
                 'nama' => $m->nama ?? $m->nama_menu ?? 'Menu Martabak',
-                'harga' => (float) ($m->harga ?? $m->harga_satuan ?? 0),
+                'harga_sedang' => (float) $m->harga_sedang,
+                'harga_besar' => (float) $m->harga_besar,
                 'tersedia' => $tersedia,
                 'alasan' => $m->status_reason
                     ?? data_get($m, 'availability.reason')
@@ -80,7 +81,7 @@
                             @endif
                         </div>
                         <div class="menu-title">{{ $m->nama ?? $m->nama_menu ?? 'Menu Martabak' }}</div>
-                        <div class="menu-price">Rp {{ number_format($m->harga ?? 0, 0, ',', '.') }}</div>
+                        <div class="menu-price">Rp {{ number_format($m->harga_sedang, 0, ',', '.') }}</div>
                         <div class="menu-hint">{{ $alasanStatus }}</div>
                     </button>
                 @empty
@@ -225,7 +226,7 @@
             <div style="border-top:1px dashed #cbb89d; margin:12px 0;"></div>
 
             <div style="text-align:center; font-size:11px; color:#5c4b3c;">
-                Simpan tiket antrean ini. Pembayaran dilakukan di kasir / riwayat.
+                Simpan tiket antrean ini. Pembayaran dilakukan di kasir.
             </div>
 
             <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
@@ -235,7 +236,7 @@
                 <a id="antrean-link-bayar"
                    href="{{ $lastTrxId ? route('transaksi.index', ['bayar' => $lastTrxId]) : route('transaksi.index') }}"
                    class="btn btn-outline" style="flex:1;">
-                    Bayar / Riwayat
+                    Bayar
                 </a>
             </div>
             <button type="button" onclick="tutupAntreanOverlay()" class="link-action no-print" style="margin-top:10px; width:100%;">
@@ -427,9 +428,8 @@
                 return 'Rp ' + Math.round(Math.max(0, n)).toLocaleString('id-ID');
             }
 
-            function hargaPerUkuran(basePrice, size) {
-                const raw = size === 'Besar' ? basePrice * 1.35 : basePrice;
-                return Math.round(raw / 500) * 500;
+            function hargaPerUkuran(menu, size) {
+                return size === 'Besar' ? menu.harga_besar : menu.harga_sedang;
             }
 
             function getNextQueueNumber() {
@@ -463,7 +463,7 @@
             window.updateModalSubtotal = function () {
                 if (!activeMenu) return;
                 const qty = Math.max(1, parseInt(document.getElementById('modal-qty').value, 10) || 1);
-                const unitPrice = hargaPerUkuran(activeMenu.harga, activeSize);
+                const unitPrice = hargaPerUkuran(activeMenu, activeSize);
                 document.getElementById('modal-subtotal').textContent = fmtRp(unitPrice * qty);
             };
 
@@ -473,9 +473,9 @@
                 activeMenu = m;
                 activeSize = 'Sedang';
                 document.getElementById('modal-menu-nama').textContent = m.nama;
-                document.getElementById('modal-menu-base').textContent = 'Harga dasar: ' + fmtRp(m.harga);
-                document.getElementById('price-sedang').textContent = fmtRp(hargaPerUkuran(m.harga, 'Sedang'));
-                document.getElementById('price-besar').textContent = fmtRp(hargaPerUkuran(m.harga, 'Besar'));
+                document.getElementById('modal-menu-base').textContent = 'Pilih ukuran loyang';
+                document.getElementById('price-sedang').textContent = fmtRp(hargaPerUkuran(m, 'Sedang'));
+                document.getElementById('price-besar').textContent = fmtRp(hargaPerUkuran(m, 'Besar'));
                 document.getElementById('modal-qty').value = 1;
                 pilihUkuran('Sedang');
                 document.getElementById('menu-modal').style.display = 'flex';
@@ -489,7 +489,7 @@
             window.masukkanKeKeranjang = function () {
                 if (!activeMenu || !activeMenu.tersedia) return;
                 const qty = Math.max(1, parseInt(document.getElementById('modal-qty').value, 10) || 1);
-                const unitPrice = hargaPerUkuran(activeMenu.harga, activeSize);
+                const unitPrice = hargaPerUkuran(activeMenu, activeSize);
                 const key = activeMenu.id + '|' + activeSize;
 
                 const existing = cart.find(function (it) { return it.key === key; });

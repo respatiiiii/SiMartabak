@@ -1,4 +1,3 @@
-
 @extends('bahan-baku._layout')
 
 @section('title', 'Catatan Stok')
@@ -29,6 +28,10 @@
         {{ session('error') }}
     </div>
 @endif
+
+@error('jumlah')
+    <div class="alert alert-danger">{{ $message }}</div>
+@enderror
 
 <form method="GET"
       action="{{ route('catatan-stok.index') }}"
@@ -73,6 +76,9 @@
                 <th>Stok Sesudah</th>
                 <th>Petugas</th>
                 <th>Keterangan</th>
+                @if (auth()->user()->role === 'pemilik')
+                    <th>Aksi</th>
+                @endif
             </tr>
         </thead>
 
@@ -114,10 +120,25 @@
                     <td>
                         {{ $item->keterangan ?? '-' }}
                     </td>
+
+                    @if (auth()->user()->role === 'pemilik')
+                        <td>
+                            <div class="actions">
+                                <a href="{{ route('catatan-stok.edit', $item) }}" class="link-action">Edit</a>
+
+                                <form action="{{ route('catatan-stok.destroy', $item) }}" method="POST"
+                                      onsubmit="return confirm('Hapus catatan ini? Stok bahan akan disesuaikan kembali.')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="link-action danger">Hapus</button>
+                                </form>
+                            </div>
+                        </td>
+                    @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" class="empty">
+                    <td colspan="{{ auth()->user()->role === 'pemilik' ? 9 : 8 }}" class="empty">
                         Belum ada catatan stok.
                     </td>
                 </tr>

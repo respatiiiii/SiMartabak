@@ -91,7 +91,7 @@
                     <tbody>
                         @forelse ($transaksi->details as $d)
                             <tr>
-                                <td><strong>{{ $d->menu->nama ?? '-' }}</strong></td>
+                                <td><strong>{{ $d->menu->nama ?? '-' }}</strong> ({{ ucfirst($d->ukuran) }})</td>
                                 <td>Rp {{ number_format($d->harga_satuan, 0, ',', '.') }}</td>
                                 <td>{{ $d->qty }}</td>
                                 <td><strong>Rp {{ number_format($d->subtotal, 0, ',', '.') }}</strong></td>

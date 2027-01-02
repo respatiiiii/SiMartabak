@@ -82,7 +82,7 @@
 
                 @php $details = $transaksi->details->values(); @endphp
 
-                @for ($i = 0; $i < 3; $i++)
+                @for ($i = 0; $i < max(3, $details->count()); $i++)
                     @php $d = $details->get($i); @endphp
                     <div class="item-row">
                         <select name="items[{{ $i }}][menu_id]" class="select-control" style="min-width:260px;">
@@ -90,8 +90,14 @@
                             @foreach ($menus as $m)
                                 @php $selectedMenuId = old("items.$i.menu_id", $d?->menu_id); @endphp
                                 <option value="{{ $m->id }}" {{ $selectedMenuId == $m->id ? 'selected' : '' }}>
-                                    {{ $m->nama }} — Rp {{ number_format($m->harga, 0, ',', '.') }}
+                                    {{ $m->nama }} — Sedang Rp {{ number_format($m->harga_sedang, 0, ',', '.') }} / Besar Rp {{ number_format($m->harga_besar, 0, ',', '.') }}
                                 </option>
+                            @endforeach
+                        </select>
+
+                        <select name="items[{{ $i }}][ukuran_loyang]" class="select-control">
+                            @foreach (['Sedang', 'Besar'] as $u)
+                                <option value="{{ $u }}" {{ old("items.$i.ukuran_loyang", ucfirst($d?->ukuran ?? 'sedang')) === $u ? 'selected' : '' }}>{{ $u }}</option>
                             @endforeach
                         </select>
 

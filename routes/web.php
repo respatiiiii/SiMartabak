@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AuthController;
@@ -37,7 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/transaksi/{transaksi}/bayar/cash', [PembayaranTransaksiController::class, 'bayarCash'])->name('transaksi.bayar.cash');
     Route::post('/transaksi/{transaksi}/bayar/qris', [PembayaranTransaksiController::class, 'buatQris'])->name('transaksi.bayar.qris');
     Route::post('/transaksi/{transaksi}/bayar/qris/konfirmasi', [PembayaranTransaksiController::class, 'konfirmasiQris'])->name('transaksi.bayar.qris.konfirmasi');
-    
+
 
     // Catatan Stok
     Route::get('/catatan-stok', [CatatanStokController::class, 'index'])
@@ -46,10 +45,6 @@ Route::middleware('auth')->group(function () {
         ->name('catatan-stok.create');
     Route::post('/catatan-stok', [CatatanStokController::class, 'store'])
         ->name('catatan-stok.store');
-    Route::put('/catatan-stok/{catatanStok}', [CatatanStokController::class, 'update'])
-        ->name('catatan-stok.update');
-    Route::delete('/catatan-stok/{catatanStok}', [CatatanStokController::class, 'destroy'])
-        ->name('catatan-stok.destroy');
 
     // Fitur untuk Pemilik dan Staf
     Route::middleware('role:pemilik,staf')->group(function () {
@@ -65,6 +60,13 @@ Route::middleware('auth')->group(function () {
 
     // Fitur khusus Pemilik
     Route::middleware('role:pemilik')->group(function () {
+        Route::get('/catatan-stok/{catatanStok}/edit', [CatatanStokController::class, 'edit'])
+            ->name('catatan-stok.edit');
+        Route::put('/catatan-stok/{catatanStok}', [CatatanStokController::class, 'update'])
+            ->name('catatan-stok.update');
+        Route::delete('/catatan-stok/{catatanStok}', [CatatanStokController::class, 'destroy'])
+            ->name('catatan-stok.destroy');
+
         Route::get('/laporan', [LaporanController::class, 'index'])
             ->name('laporan.index');
 

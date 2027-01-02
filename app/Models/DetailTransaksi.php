@@ -12,6 +12,7 @@ class DetailTransaksi extends Model
         'qty',
         'harga_satuan',
         'subtotal',
+        'ukuran',
     ];
 
     public function transaksi()
